@@ -1,0 +1,6 @@
+﻿corte_id,zona_id,estado,inicio,eta_restitucion,causa,actualizado_en
+N-0001,Z-018,en_evaluacion,2026-11-15T15:25:00-03:00,,poste chocado,2026-11-15T16:25:00-03:00
+N-0002,Z-028,en_reparacion,2026-11-15T14:09:00-03:00,2026-11-15T20:00:00-03:00,columna inclinada,2026-11-15T16:09:00-03:00
+N-0003,Z-019,en_reparacion,2026-11-15T13:03:00-03:00,2026-11-15T22:00:00-03:00,poste chocado,2026-11-15T16:03:00-03:00
+N-0004,Z-013,en_reparacion,2026-11-15T12:28:00-03:00,2026-11-15T16:00:00-03:00,columna inclinada,2026-11-15T14:28:00-03:00
+N-0005,Z-001,restituido,2026-11-15T11:54:00-03:00,2026-11-15T13:54:00-03:00,conductor cortado,2026-11-15T16:54:00-03:00
