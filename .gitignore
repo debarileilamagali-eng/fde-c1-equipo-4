@@ -33,4 +33,4 @@ coverage/
 .DS_Store
 Thumbs.db
 AGENTS.md
-docs/
+docs/architecture_decisions.md

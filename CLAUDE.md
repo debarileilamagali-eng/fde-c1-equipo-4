@@ -1,25 +1,21 @@
 # CLAUDE.md
 
-Convenciones de este POC para el agente de código. Completa cada sección con el dominio de tu cliente y las reglas de tu equipo. Borra las indicaciones al completarlas.
+Instrucciones para el agente de código. Completa cada sección con tu POC.
 
-## Dominio del cliente y glosario
+## Objetivo del POC y alcance
 
-Qué hace tu cliente, en pocas líneas, y los términos del caso que el agente debe usar tal cual.
+Escribe qué tiene que lograr el POC y qué entra en el alcance de estas semanas.
 
-- **Término:** definición breve, con las palabras del cliente.
+## Comandos para correr y probar
 
-## Reglas que el agente de código nunca rompe
+Anota los comandos para instalar, levantar el proyecto y correr las pruebas, sin valores secretos.
 
-Lista corta. Incluye al menos estas tres y suma las de tu equipo:
+## Reglas del cliente y límites
 
-- El código no lleva credenciales. Se leen de variables de entorno.
-- El POC no inventa datos del cliente. Si falta información, la respuesta lo dice.
-- No subas datos del cliente a un servicio que el cliente no haya aprobado.
+Anota las reglas de tu cliente y los límites que no se cruzan. Si falta un dato, dilo: no lo inventes.
 
-## Convenciones del repo
+## Cuándo una tarea está lista
 
-Cómo nombran archivos, cómo organizan el código y qué stack eligieron. Este template no impone lenguaje ni framework.
+Define qué debe cumplirse para cerrar una tarea: el flujo anda, la prueba pasa y los documentos quedaron al día.
 
-## Cómo correr el proyecto
-
-Comandos para instalar dependencias, cargar los datos de muestra y levantar el flujo de punta a punta. Nombres de variables, sin valores.
+Nota: sin secretos ni credenciales. Cada instrucción, corta y específica.

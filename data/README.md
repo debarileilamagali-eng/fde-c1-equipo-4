@@ -1,5 +1,5 @@
 # data
 
-Aquí va el paquete de datos de M2 que entrega el instructor.
+Aquí están los datos de muestra que entrega el cliente.
 
-Son datos de muestra, con errores a propósito, para probar el flujo. No subas datos reales del cliente a este repositorio ni a un servicio que el cliente no haya aprobado.
+Cada respuesta del POC sale de estos datos. No subas datos reales ni exportaciones de clientes.
