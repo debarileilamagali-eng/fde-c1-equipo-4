@@ -13,7 +13,15 @@
 
 - **HO1.** Backend local implementado y validado. **Responsable:** Leila De Bari.
 
-- **HO2. Pendiente:** incorporar autenticación mediante API Key por variable de entorno antes de publicar en Railway, desplegar el backend, conectar la API al agente de Faro AI y configurar los guardrails. Las futuras evaluaciones conversacionales se registrarán en [`evals/`](../evals/README.md), por separado de las pruebas del backend de HO1. **Responsable:** a definir por el equipo.
+- **HO2. En curso.** **Responsable:** a definir por el equipo.
+  - [x] Implementar la autenticación mediante `X-API-Key` con configuración por variable de entorno.
+  - [x] Preparar la configuración de Railway mediante Railpack y documentar el healthcheck público.
+  - [x] Actualizar la colección de Postman con la variable `api_key`.
+  - [x] Validar localmente el backend autenticado con 121 pruebas automatizadas.
+  - [ ] Desplegar el backend en Railway.
+  - [ ] Validar el backend desplegado, incluidos el healthcheck y las consultas autenticadas.
+  - [ ] Configurar la tool y el agente de Faro AI, incluidos los guardrails.
+  - [ ] Validar la integración y registrar las evaluaciones conversacionales en [`evals/`](../evals/README.md).
 
 - **HO3. Tarea:** pendiente de definición - **Responsable:** pendiente.
 

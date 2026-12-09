@@ -4,10 +4,23 @@
     "description": "Consultas verificables con el padrón ficticio de HO1. Ejecutar Disponibilidad con cualquier escenario y seleccionar la carpeta normal o masivo según DATA_SCENARIO del backend. Los resultados esperados usan la referencia fija 2026-11-15T17:00:00-03:00.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {"key": "key", "value": "X-API-Key", "type": "string"},
+      {"key": "value", "value": "{{api_key}}", "type": "string"},
+      {"key": "in", "value": "header", "type": "string"}
+    ]
+  },
   "variable": [
     {
       "key": "base_url",
       "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "",
       "type": "string"
     }
   ],
@@ -37,6 +50,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [
               {

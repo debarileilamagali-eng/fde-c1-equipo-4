@@ -4,11 +4,9 @@
 
 El POC de Energía del Litoral busca validar la consulta del estado de un corte de energía y su horario estimado de restitución a partir de la dirección completa o del número de suministro.
 
-El backend se implementará en Python con FastAPI y utilizará exclusivamente los CSV de la carpeta data/.
+El backend está implementado en Python con FastAPI y utiliza exclusivamente los CSV de la carpeta `data/`.
 
-En HO1 se implementará el backend y se validará el camino principal y el camino donde falta el dato.
-
-En etapas posteriores, la API será consumida por el agente conversacional de Faro AI.
+En HO1 se implementó y validó el backend local. En HO2 se incorporó la autenticación y se preparó la configuración para Railway. El despliegue, la validación remota y la integración con Faro AI están pendientes.
 
 Documentación de referencia:
 
@@ -43,6 +41,8 @@ Levantar el backend:
 python -m uvicorn src.main:app --reload
 ```
 
+Para probar consultas, configurá `API_KEY` en el entorno del proceso o en `.env` y enviá su valor en `X-API-Key`. El entorno del proceso tiene prioridad.
+
 Ejecutar pruebas:
 
 ```bash
@@ -53,7 +53,9 @@ Documentación interactiva de la API:
 
 http://localhost:8000/docs
 
-`GET /health` informa si se cargó correctamente la fuente de datos.
+`GET /health` es público e informa si se cargó correctamente la fuente de datos.
+
+La configuración de Railway usa `railpack.json` para el arranque con Uvicorn en `0.0.0.0` y el puerto `PORT`. Configurá `/health` como healthcheck del servicio siguiendo el [README](README.md#cómo-se-despliega).
 
 ## Reglas del cliente y límites
 
@@ -75,8 +77,7 @@ http://localhost:8000/docs
 - No almacenar credenciales ni secretos en el código.
 - Utilizar variables de entorno para la configuración.
 - No implementar telefonía, call center, frontend, facturación, avisos automáticos ni integración real con SIGEC.
-- La capa conversacional y la derivación real quedan fuera de HO1.
-- Ejecutar HO1 localmente sin autenticación. Incorporar una API Key por variable de entorno durante HO2 antes de publicar en Railway.
+- Exigir `X-API-Key` para todas las consultas. Una `API_KEY` configurada debe contener al menos un carácter ASCII imprimible sin espacios. Un formato inválido impide el arranque. Si la variable falta, las consultas locales devuelven HTTP 401 y Railway impide el arranque.
 - Mantener la implementación simple, sin incorporar infraestructura o dependencias innecesarias.
 
 ## Cuándo una tarea está lista
