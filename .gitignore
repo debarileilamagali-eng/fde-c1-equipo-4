@@ -32,5 +32,4 @@ coverage/
 # Sistema
 .DS_Store
 Thumbs.db
-AGENTS.md
 docs/architecture_decisions.md
