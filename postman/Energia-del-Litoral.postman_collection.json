@@ -1,0 +1,1476 @@
+{
+  "info": {
+    "name": "Energía del Litoral",
+    "description": "Consultas verificables con el padrón ficticio de HO1. Ejecutar Disponibilidad con cualquier escenario y seleccionar la carpeta normal o masivo según DATA_SCENARIO del backend. Los resultados esperados usan la referencia fija 2026-11-15T17:00:00-03:00.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Disponibilidad",
+      "description": "Ejecutable con el escenario normal o masivo y con la fuente cargada.",
+      "item": [
+        {
+          "name": "Backend disponible",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Fuente disponible\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.deep.equal({ status: \"ok\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "GET /health comprueba que se cargó la fuente del escenario activo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escenario normal",
+      "description": "Iniciar el backend con DATA_SCENARIO=normal. Ejecutar esta carpeta de forma independiente.",
+      "item": [
+        {
+          "name": "Modalidades de consulta",
+          "description": "Tres formas de identificar Z-028 y consultar el corte activo N-0002.",
+          "item": [
+            {
+              "name": "Dirección con ETA vigente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-028\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0002\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-15T20:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:09:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Padrón: suministro 1009897. Corte normal: N-0002.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"4626\",\n  \"localidad\": \"Isla Morena\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Número de suministro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-028\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0002\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-15T20:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:09:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "La consulta devuelve el mismo resultado que la dirección del suministro 1009897.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"1009897\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección y suministro concordantes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-028\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0002\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-15T20:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:09:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "La dirección normalizada coincide con el suministro 1009897.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"  LAS  ACACIAS \",\n  \"numero\": \"4626\",\n  \"localidad\": \"isla morena\",\n  \"nro_suministro\": \"1009897\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cortes y estimaciones",
+          "description": "Las ETA se comparan con la referencia fija 2026-11-15T17:00:00-03:00.",
+          "item": [
+            {
+              "name": "Corte activo sin ETA",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_sin_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-018\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0001\",",
+                      "        estado: \"en_evaluacion\",",
+                      "        eta_restitucion: null,",
+                      "        actualizado_en: \"2026-11-15T16:25:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Padrón: suministro 1000605. Corte normal: N-0001, en evaluación.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"LOS TILOS\",\n  \"numero\": \"9624\",\n  \"localidad\": \"Costa del Timbó\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Corte activo con ETA vencida",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"eta_vencida\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-013\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0004\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: null,",
+                      "        actualizado_en: \"2026-11-15T14:28:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Padrón: suministro 1303911. La ETA de N-0004 es anterior a la referencia y la API devuelve null.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Av. San Martín\",\n  \"numero\": \"3560\",\n  \"localidad\": \"Santa Bruma\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Zona sin corte registrado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"sin_corte_activo\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-006\");",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Padrón: suministro 1030070. Z-006 no tiene filas en cortes_dia_normal.csv.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"LOS TILOS\",\n  \"numero\": \"7648\",\n  \"localidad\": \"Villa Cumbrera\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Corte restituido",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"sin_corte_activo\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-001\");",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Padrón: suministro 1059851. N-0005 figura como restituido y queda excluido de los cortes activos.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Costanera\",\n  \"numero\": \"9347\",\n  \"localidad\": \"Puerto Algarrobo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Identificación y ambigüedad",
+          "description": "Las coincidencias se resuelven por zona eléctrica.",
+          "item": [
+            {
+              "name": "Dirección inexistente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"direccion_no_encontrada\");",
+                      "    pm.expect(body.zona_id).to.equal(null);",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "La combinación de calle, número y localidad no figura en suministros.csv.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"999999\",\n  \"localidad\": \"Isla Morena\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Suministro inexistente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"suministro_no_encontrado\");",
+                      "    pm.expect(body.zona_id).to.equal(null);",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El número exacto no figura en el padrón. El identificador 1009897 sí existe.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"01009897\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección duplicada en la misma zona",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"sin_corte_activo\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-007\");",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Los suministros 2582267 y 4622316 pertenecen a Z-007, sin corte activo en el escenario normal.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Rivadavia\",\n  \"numero\": \"751\",\n  \"localidad\": \"Villa Cumbrera\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección duplicada en distintas zonas",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"direccion_ambigua\");",
+                      "    pm.expect(body.zona_id).to.equal(null);",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El padrón contiene el suministro 8239259 en Z-028 y el 6362381 en Z-030.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"1370\",\n  \"localidad\": \"Isla Morena\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Ambigüedad resuelta por suministro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-028\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0002\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-15T20:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:09:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El suministro 8239259 coincide con la dirección y resuelve Z-028.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"1370\",\n  \"localidad\": \"Isla Morena\",\n  \"nro_suministro\": \"8239259\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Suministro sin número de puerta",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"eta_vencida\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-013\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"N-0004\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: null,",
+                      "        actualizado_en: \"2026-11-15T14:28:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El número de puerta está vacío en el padrón. El identificador resuelve Z-013 con el corte N-0004.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"1547560\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección y suministro inconsistentes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"identificacion_inconsistente\");",
+                      "    pm.expect(body.zona_id).to.equal(null);",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El suministro 1180262 corresponde a la puerta 538 y la dirección enviada a la 4626. Ambos están en Z-028.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"4626\",\n  \"localidad\": \"Isla Morena\",\n  \"nro_suministro\": \"1180262\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validación de entradas",
+          "description": "Estos casos están incluidos en la ejecución normal y sus resultados tampoco dependen del escenario.",
+          "item": [
+            {
+              "name": "Número de suministro enviado como número JSON",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "pm.test(\"Error público de entrada\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.deep.equal({",
+                      "        error: \"entrada_invalida\",",
+                      "        mensaje: \"La entrada no es válida.\"",
+                      "    });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El contrato exige una cadena para nro_suministro.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": 1009897\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Número de puerta no numérico",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "pm.test(\"Error público de entrada\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.deep.equal({",
+                      "        error: \"entrada_invalida\",",
+                      "        mensaje: \"La entrada no es válida.\"",
+                      "    });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El contrato exige una cadena con dígitos del 0 al 9.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"numero\": \"S/N\",\n  \"localidad\": \"Isla Morena\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección parcial con un suministro existente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "pm.test(\"Error público de entrada\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.deep.equal({",
+                      "        error: \"entrada_invalida\",",
+                      "        mensaje: \"La entrada no es válida.\"",
+                      "    });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "La presencia de calle exige que también se envíen número y localidad.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Las Acacias\",\n  \"nro_suministro\": \"1009897\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Escenario masivo",
+      "description": "Iniciar el backend con DATA_SCENARIO=masivo. Ejecutar esta carpeta de forma independiente.",
+      "item": [
+        {
+          "name": "Cortes y estimaciones",
+          "description": "Consultas verificables con cortes_dia_corte_masivo.csv.",
+          "item": [
+            {
+              "name": "Corte activo sin ETA en Z-001",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_sin_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-001\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"M-0001\",",
+                      "        estado: \"en_evaluacion\",",
+                      "        eta_restitucion: null,",
+                      "        actualizado_en: \"2026-11-15T15:33:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "La dirección del suministro 1059851 tiene el corte M-0001 en el escenario masivo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Costanera\",\n  \"numero\": \"9347\",\n  \"localidad\": \"Puerto Algarrobo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Dirección duplicada con ETA vigente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-007\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"M-0015\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-15T20:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:45:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "Los dos suministros coinciden en Z-007. El corte masivo M-0015 informa una ETA vigente.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calle\": \"Rivadavia\",\n  \"numero\": \"751\",\n  \"localidad\": \"Villa Cumbrera\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "ETA vigente al día siguiente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"corte_con_eta\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-017\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"M-0010\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: \"2026-11-16T01:00:00-03:00\",",
+                      "        actualizado_en: \"2026-11-15T16:05:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El suministro 1032647 pertenece a Z-017. M-0010 tiene ETA para el día siguiente a la referencia.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"1032647\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "ETA vencida en Z-013",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"eta_vencida\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-013\");",
+                      "    pm.expect(body.corte).to.deep.equal({",
+                      "        corte_id: \"M-0017\",",
+                      "        estado: \"en_reparacion\",",
+                      "        eta_restitucion: null,",
+                      "        actualizado_en: \"2026-11-15T14:47:00-03:00\"",
+                      "    });",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "El corte activo de Z-013 pertenece al escenario masivo: M-0017. La ETA se devuelve como null.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"1547560\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Corte restituido en Z-018",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Resultado funcional y campos del contrato\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.all.keys(\"resultado\", \"zona_id\", \"corte\", \"mensaje\");",
+                      "    pm.expect(body.resultado).to.equal(\"sin_corte_activo\");",
+                      "    pm.expect(body.zona_id).to.equal(\"Z-018\");",
+                      "    pm.expect(body.corte).to.equal(null);",
+                      "    pm.expect(body.mensaje).to.be.a(\"string\").and.not.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cortes/consulta",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cortes",
+                    "consulta"
+                  ]
+                },
+                "description": "M-0022 figura como restituido en el escenario masivo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nro_suministro\": \"1000605\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
