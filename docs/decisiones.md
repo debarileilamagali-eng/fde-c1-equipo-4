@@ -98,3 +98,31 @@
 - Alternativas descartadas: incorporar autenticación en HO1 o publicar el backend sin API Key.
 - Por qué: validar el contrato localmente y proteger el servicio al publicarlo.
 - Quién: Leila De Bari.
+
+## D08 — Autenticación mediante API Key
+
+- Decisión: exigir el encabezado `X-API-Key` en `POST /api/v1/cortes/consulta`, tanto en local como en Railway. Comparar la clave con `secrets.compare_digest` antes de leer el cuerpo y devolver el mismo HTTP 401 cuando el encabezado falta o la clave no es válida.
+- Alternativas descartadas: permitir consultas sin autenticación, enviar la clave como parámetro de URL o incorporar OAuth al POC.
+- Por qué: protege la consulta con un mecanismo que la futura tool de Faro AI puede usar mediante un encabezado HTTP.
+- Quién: Leila De Bari.
+
+## D09 — Despliegue en Railway mediante Railpack
+
+- Decisión: preparar un único servicio en Railway con origen en la raíz del repositorio de GitHub. Definir en `railpack.json` el arranque con Uvicorn en `0.0.0.0` y el puerto indicado por `PORT`. Incluir los CSV versionados de `data/` como fuente de solo lectura.
+- Alternativas descartadas: mantener un Dockerfile propio, incorporar una base de datos o añadir servicios auxiliares.
+- Por qué: Railpack usa las dependencias declaradas en `requirements.txt` y permite ejecutar el backend con los CSV del repositorio en un solo servicio.
+- Quién: Leila De Bari.
+
+## D10 — Configuración por entorno y gestión de credenciales
+
+- Decisión: configurar `DATA_SCENARIO` y `API_KEY` mediante variables de entorno. En local, el entorno del proceso tiene prioridad sobre `.env`. En Railway, definir `API_KEY` como variable sellada del servicio. La clave configurada debe contener caracteres ASCII imprimibles sin espacios, con al menos un carácter. Un valor inválido impide el arranque en cualquier entorno. Railway también exige que la clave esté presente.
+- Alternativas descartadas: guardar la clave en el código, versionar archivos con credenciales o fijar el escenario en la aplicación.
+- Por qué: permite configurar cada entorno sin cambiar el código y mantiene la credencial fuera del repositorio.
+- Quién: Leila De Bari.
+
+## D11 — Endpoint público para healthchecks
+
+- Decisión: mantener `GET /health` sin autenticación y usarlo como healthcheck de Railway. Responde HTTP 200 cuando los datos están listos y HTTP 503 si la fuente no está disponible. La respuesta usa mensajes públicos genéricos ante fallos.
+- Alternativas descartadas: usar la consulta autenticada de cortes como healthcheck o comprobar únicamente que el proceso escucha en el puerto.
+- Por qué: Railway puede comprobar la disponibilidad de la fuente sin enviar credenciales ni ejecutar una consulta de cortes.
+- Quién: Leila De Bari.

@@ -1,6 +1,6 @@
 # Contrato del backend
 
-Contrato del backend que consume la tool del agente conversacional de Faro AI.
+Contrato del backend para la futura integración con la tool del agente conversacional de Faro AI.
 
 **Endpoint** `POST /api/v1/cortes/consulta`
 
@@ -37,9 +37,9 @@ vacía, compuesta solo por espacios o incorrecta devuelve HTTP 401 con esta resp
 
 ## Disponibilidad
 
-`GET /health` es público y devuelve HTTP 200 con `{"status":"ok"}` cuando la aplicación está
-operativa y los datos del escenario se cargaron y validaron por completo. Si la
-fuente está ausente, es ilegible o inválida, devuelve HTTP 503 con
+`GET /health` es el endpoint público previsto para el healthcheck de Railway.
+Devuelve HTTP 200 con `{"status":"ok"}` cuando los datos del escenario se cargaron
+y validaron por completo. Si la fuente está ausente, es ilegible o inválida, devuelve HTTP 503 con
 `error: fuente_no_disponible` y el mismo mensaje genérico de las consultas.
 La respuesta omite rutas internas, información personal, credenciales y detalles
 de excepciones.
@@ -183,7 +183,6 @@ Reglas de negocio:
 - El futuro agente conversacional podrá solicitar el número de suministro como
   alternativa ante una dirección ambigua, desconocida o sin número de puerta.
   Si sigue sin identificar la zona, podrá ofrecer una derivación a un operador.
-  La conversación y la derivación real están fuera de HO1.
 - Son activos los cortes en `en_evaluacion` y `en_reparacion`. Se excluyen los
   cortes `restituido` antes de contar los activos o evaluar su ETA.
 - La referencia para clasificar ETA es `2026-11-15T17:00:00-03:00`. La

@@ -81,7 +81,7 @@ ETA `2026-11-15T20:00:00-03:00`.
 ## Dónde va cada documento
 
 - `AGENTS.md` y `CLAUDE.md`: objetivo, comandos, reglas del cliente y criterios de finalización.
-- `docs/contrato.md`: contrato del backend que consume la tool del agente.
+- `docs/contrato.md`: contrato del backend para la futura tool del agente.
 - `docs/plan-sprint.md`: slice, tareas y riesgos.
 - `docs/decisiones.md`: decisiones del equipo.
 - `docs/backlog.md`: funcionalidades fuera del alcance.
@@ -132,7 +132,7 @@ Stack tecnológico:
 - python-dotenv para leer `.env`.
 - CSV como fuente de datos de solo lectura.
 - Pytest y HTTPX para pruebas automatizadas.
-- Railway para el despliegue.
+- Railway con Railpack para el despliegue.
 - Faro AI para la capa conversacional.
 
 Flujo previsto:
@@ -145,9 +145,9 @@ flowchart TD
     D --> E[Datos de muestra SIGEC]
 ```
 
-HO1 incluye el backend local, las reglas de negocio, el acceso a datos y la comprobación técnica de disponibilidad.
+En HO1 se implementaron el backend local, las reglas de negocio, el acceso a los CSV y el endpoint de disponibilidad.
 
-La capa conversacional se incorporará durante HO2.
+En HO2 se incorporó la autenticación y se preparó la configuración de Railway. El despliegue, la validación remota y la integración con Faro AI siguen pendientes.
 
 ## Pruebas del backend
 
@@ -157,7 +157,7 @@ Desde la raíz del repositorio, con el entorno virtual activo:
 python -m pytest -q
 ```
 
-Las pruebas automatizadas cubren la autenticación, la carga y validación
+Las 121 pruebas automatizadas cubren la autenticación, la carga y validación
 de los CSV, el aislamiento de escenarios, la identificación por dirección y
 número de suministro, la resolución de ambigüedades, la vigencia de las
 estimaciones, la configuración, la disponibilidad y los errores HTTP.

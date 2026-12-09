@@ -4,7 +4,7 @@
 
 Backend de Energía del Litoral implementado en Python con FastAPI.
 
-Su responsabilidad es consultar los datos de muestra de SIGEC y proporcionar información estructurada al agente conversacional de Faro AI.
+Consulta los datos de muestra de SIGEC y devuelve información estructurada para la futura integración con el agente conversacional de Faro AI.
 
 ## Estructura
 
@@ -30,8 +30,8 @@ Su responsabilidad es consultar los datos de muestra de SIGEC y proporcionar inf
 - No se inventa información faltante.
 - No se incorporan credenciales ni secretos al código.
 - `DATA_SCENARIO` se lee del entorno del proceso o de `.env` en la raíz mediante `python-dotenv`. El proceso tiene prioridad. Admite `normal` y `masivo` y, si está ausente en ambos orígenes, se usa `masivo`. Un valor inválido impide el arranque.
-- Si falla la carga inicial de la fuente, las consultas válidas y `GET /health` reciben HTTP 503 y se descarta cualquier carga parcial. Con la fuente lista, `GET /health` devuelve HTTP 200. Los errores públicos se devuelven como `error` y `mensaje`.
-- `API_KEY` configura la clave de consulta con caracteres ASCII imprimibles sin espacios. Un valor configurado vacío o inválido impide el arranque. La clave es obligatoria para iniciar en Railway y para autorizar consultas en cualquier entorno. `GET /health` es público.
+- Si falla la carga inicial de la fuente, las consultas autenticadas con una entrada válida y `GET /health` reciben HTTP 503 y se descarta cualquier carga parcial. Con la fuente lista, `GET /health` devuelve HTTP 200. Es público y es el endpoint previsto para el healthcheck de Railway. Los errores públicos se devuelven como `error` y `mensaje`.
+- `POST /api/v1/cortes/consulta` requiere `X-API-Key`. La variable `API_KEY` admite uno o más caracteres ASCII imprimibles sin espacios. Un valor configurado vacío o inválido impide el arranque. Si la variable falta, el backend local puede iniciar con todas las consultas bloqueadas por HTTP 401. En Railway, la variable debe estar definida en el entorno del servicio.
 - Las pruebas automatizadas se ubican en `tests/`.
 
 ## Documentación de referencia
