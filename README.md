@@ -1,54 +1,130 @@
-# POC
+# POC - Energía del Litoral
 
-Plantilla del POC de M2. Completa lo que pide cada sección. El stack lo elige tu equipo.
+Proyecto desarrollado por el equipo 4 (Four Solutions) para el módulo M2 de la capacitación de Field Engineer.
 
 ## Cómo correrlo
 
-1. Copia `.env.example` a `.env` y completa los valores en tu máquina. No subas `.env`.
-2. Instala las dependencias con el comando que dejen en `CLAUDE.md`.
-3. Levanta el proyecto con ese mismo archivo y carga los datos de `data/`.
-4. Prueba el camino principal y el camino donde falta el dato.
+Requisitos: Python 3 y Git.
+
+1. Copiar `.env.example` a `.env`.
+2. Crear y activar el entorno virtual:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Instalar las dependencias:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+4. Levantar el backend:
+
+   ```bash
+   python -m uvicorn src.main:app --reload
+   ```
+
+5. Acceder a la documentación interactiva de la API:
+
+   http://localhost:8000/docs
+
+6. Ejecutar las pruebas automatizadas:
+
+   ```bash
+   python -m pytest -v
+   ```
+
+Los comandos están sujetos a validación durante HO1.
 
 ## Dónde va cada documento
 
-- `CLAUDE.md`: objetivo, comandos, reglas del cliente y cuándo una tarea está lista.
+- `CLAUDE.md`: objetivo, comandos, reglas del cliente y criterios de finalización.
 - `docs/contrato.md`: contrato del backend que consume la tool del agente.
-- `docs/plan-sprint.md`: el slice, las tareas de HO1 a HO5 y los riesgos.
-- `docs/decisiones.md`: decisiones del equipo. Cada integrante firma al menos una.
-- `docs/backlog.md`: lo que quedó fuera del scope, quién lo pidió y por qué.
-- `data/`: datos de muestra. Cada respuesta del POC sale de aquí.
+- `docs/plan-sprint.md`: slice, tareas y riesgos.
+- `docs/decisiones.md`: decisiones del equipo.
+- `docs/backlog.md`: funcionalidades fuera del alcance.
+- `data/`: datos de muestra de SIGEC.
 - `src/`: backend y lógica del POC.
-- `evals/`: simulaciones exportadas y la tabla de resultados.
+- `tests/`: pruebas automatizadas del backend.
+- `evals/`: simulaciones conversacionales y resultados.
 
 ## Cómo se despliega
 
-1. Publica el backend en el entorno que eligió el equipo.
-2. Configura la tool del agente para que apunte a ese backend.
-3. Comprueba en el entorno desplegado el camino principal y el camino donde falta el dato.
-4. No pongas secretos en el repositorio ni en los comandos que documentes.
+El backend se publicará en Railway durante HO2.
+
+Una vez desplegado, se configurará la tool del agente conversacional de Faro AI para consumir la API.
+
+Se validarán tanto el camino principal como el camino donde falta el dato.
+
+Pendiente: documentar el procedimiento definitivo de despliegue y configuración.
 
 ## Qué es el POC
 
-En un párrafo: el caso de uso de tu cliente y qué resuelve el flujo principal, de punta a punta, sobre los datos de muestra. La capa conversacional llama a una tool de tu backend. Si falta un dato, la respuesta lo dice. El POC no inventa datos del cliente.
+Energía del Litoral presenta dificultades para atender el volumen de consultas durante los cortes masivos de energía. El 70% de las llamadas durante estos eventos corresponde a consultas sobre la restitución del servicio.
+
+El POC busca validar que un agente conversacional pueda obtener el estado de un corte y su horario estimado de restitución a partir de la dirección de un suministro, utilizando exclusivamente los datos de muestra de SIGEC.
+
+Cuando la información no esté disponible, la solución deberá comunicarlo explícitamente, sin inventar datos.
 
 ## Arquitectura
 
-Cómo se conectan los datos de muestra (`data/`), el backend (`src/`) y la tool del agente. Alcanza un diagrama breve o una lista de piezas y cómo se hablan.
+Stack tecnológico:
+- Python.
+- FastAPI.
+- Pydantic.
+- CSV como fuente de datos de solo lectura.
+- Pytest para pruebas automatizadas.
+- Railway para el despliegue.
+- Faro AI para la capa conversacional.
+
+Flujo previsto:
+
+```mermaid
+flowchart TD
+    A[Agente conversacional Faro AI] --> B[Tool]
+    B --> C[API FastAPI]
+    C --> D[Reglas de negocio]
+    D --> E[Datos de muestra SIGEC]
+```
+
+Durante HO1 se implementarán únicamente el backend, las reglas de negocio y el acceso a los datos.
+
+La capa conversacional se incorporará durante HO2.
 
 ## Resultados de la suite de evals
 
-Resume la suite: al menos 10 conversaciones simuladas, cuántas cumplieron el criterio y cuántas no. Enlaza la tabla y las simulaciones en `evals/`.
+Pendiente de ejecución.
+
+Se realizarán al menos 10 conversaciones simuladas, incluyendo escenarios felices, de borde y adversariales.
+
+Los resultados y las simulaciones exportadas se documentarán en `evals/`.
 
 ## Atajos tomados
 
-Qué simplificaste a propósito y por qué. Atajos aceptables: datos de muestra, interfaz mínima, infraestructura simple. Nunca aceptables: credenciales en el código y datos del cliente en servicios no aprobados. El detalle va en `docs/decisiones.md`.
+- Utilizar datos de muestra en lugar de una integración real con SIGEC.
+- Consultar los CSV en memoria, sin incorporar una base de datos adicional.
+- Implementar un único endpoint funcional de consulta.
+- Utilizar un instante de referencia fijo para evaluar la vigencia de las estimaciones.
+- No desarrollar una interfaz propia ni integrar la telefonía del call center.
+
+El detalle y la justificación de las decisiones se encuentran en `docs/decisiones.md`.
 
 ## Qué falta para producción
 
-Qué habría que construir, endurecer o validar antes de usar esto con datos y usuarios reales.
+- Integración real con la réplica de solo lectura de SIGEC.
+- Validación de seguridad y residencia de datos en Argentina.
+- Autenticación y autorización adecuadas al entorno real.
+- Pruebas de rendimiento y concurrencia.
+- Monitoreo, auditoría y gestión de incidentes.
+- Integración con la operación del call center.
+- Validación de los mecanismos de derivación a operadores.
+- Validación de los criterios regulatorios.
+- Medición del impacto sobre los indicadores de negocio durante un piloto con usuarios reales.
 
 ## Video de la demo
 
-Enlace al video de la demo. Duración máxima: 3 minutos.
+Pendiente de grabación.
 
-[Enlace al video](https://)
+Duración máxima: 3 minutos.
