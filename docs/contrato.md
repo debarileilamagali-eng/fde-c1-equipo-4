@@ -15,12 +15,29 @@ de configuración.
 El consumidor no puede seleccionar el escenario y los archivos de cortes se consultan
 por separado.
 
-HO1 se ejecuta localmente sin autenticación. Antes de publicar en Railway durante
-HO2 se debe incorporar una API Key configurada por variable de entorno.
+## Autenticación
+
+La consulta requiere el encabezado `X-API-Key`, tanto en local como en Railway.
+La clave se configura mediante `API_KEY` y debe contener uno o más caracteres
+ASCII imprimibles sin espacios (`0x21` a `0x7E`). Una clave configurada vacía o
+con otro formato impide el arranque en cualquier entorno. En local, el entorno
+del proceso tiene prioridad sobre `.env`. Si la variable está ausente, el backend
+local puede iniciar y todas las consultas devuelven HTTP 401. En Railway,
+`API_KEY` debe estar definida en el entorno del servicio para iniciar.
+
+La autenticación se verifica antes de leer y validar el cuerpo. Una clave ausente,
+vacía, compuesta solo por espacios o incorrecta devuelve HTTP 401 con esta respuesta.
+
+```json
+{
+  "error": "no_autorizado",
+  "mensaje": "Credenciales no válidas."
+}
+```
 
 ## Disponibilidad
 
-`GET /health` devuelve HTTP 200 con `{"status":"ok"}` cuando la aplicación está
+`GET /health` es público y devuelve HTTP 200 con `{"status":"ok"}` cuando la aplicación está
 operativa y los datos del escenario se cargaron y validaron por completo. Si la
 fuente está ausente, es ilegible o inválida, devuelve HTTP 503 con
 `error: fuente_no_disponible` y el mismo mensaje genérico de las consultas.
@@ -200,6 +217,7 @@ Todos los errores técnicos de consulta comparten los campos `error` y `mensaje`
 
 | Código HTTP | `error` | Condición |
 | --- | --- | --- |
+| 401 | `no_autorizado` | Clave ausente o inválida. Se evalúa antes de validar el cuerpo. |
 | 422 | `entrada_invalida` | JSON inválido o entrada que incumple el esquema. |
 | 500 | `error_interno` | Error interno inesperado. |
 | 503 | `fuente_no_disponible` | Fuente ausente, ilegible o inválida. |

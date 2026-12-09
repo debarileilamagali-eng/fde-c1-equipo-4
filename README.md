@@ -15,6 +15,14 @@ Requisitos: Python 3 y Git.
    `python-dotenv` lee ese archivo al iniciar el backend. `DATA_SCENARIO` admite
    `normal` y `masivo` y, si falta, se usa `masivo`. El valor del entorno del
    proceso tiene prioridad sobre `.env`. Un valor inválido impide el arranque.
+   Configurá también `API_KEY` con una clave de caracteres ASCII imprimibles sin
+   espacios (`0x21` a `0x7E`).
+   Podés guardarla en `.env` o generar una para el entorno de la terminal sin
+   mostrarla en pantalla. El entorno del proceso tiene prioridad.
+
+   ```bash
+   export API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+   ```
 2. Crear y activar el entorno virtual:
 
    ```bash
@@ -38,8 +46,11 @@ Requisitos: Python 3 y Git.
 
    http://localhost:8000/docs
 
-El servidor se ejecuta en local sin autenticación. La disponibilidad de los datos
-se comprueba con `GET /health`.
+La consulta requiere el encabezado `X-API-Key`. Si la clave falta, está vacía,
+contiene únicamente espacios o es incorrecta, devuelve HTTP 401. En local,
+el servidor puede iniciar si `API_KEY` está ausente y todas las consultas devuelven
+401. Configurar `API_KEY` con un valor vacío o inválido impide el arranque.
+`GET /health` es público y comprueba la disponibilidad de los datos.
 
 Para verificar ambas modalidades con el escenario normal, iniciar el servidor con:
 
@@ -47,17 +58,20 @@ Para verificar ambas modalidades con el escenario normal, iniciar el servidor co
 DATA_SCENARIO=normal python -m uvicorn src.main:app --reload
 ```
 
-En otra terminal:
+En otra terminal, definí `API_KEY` con el mismo valor configurado en el servidor
+para enviar el encabezado en los siguientes ejemplos:
 
 ```bash
 curl -fsS http://localhost:8000/health
 
-curl -fsS http://localhost:8000/api/v1/cortes/consulta \
+printf 'X-API-Key: %s\n' "$API_KEY" | curl -fsS http://localhost:8000/api/v1/cortes/consulta \
   -H 'Content-Type: application/json' \
+  -H @- \
   -d '{"calle":"Las Acacias","numero":"4626","localidad":"Isla Morena"}'
 
-curl -fsS http://localhost:8000/api/v1/cortes/consulta \
+printf 'X-API-Key: %s\n' "$API_KEY" | curl -fsS http://localhost:8000/api/v1/cortes/consulta \
   -H 'Content-Type: application/json' \
+  -H @- \
   -d '{"nro_suministro":"1009897"}'
 ```
 
@@ -78,13 +92,27 @@ ETA `2026-11-15T20:00:00-03:00`.
 
 ## Cómo se despliega
 
-Durante HO2 se incorporará autenticación mediante API Key configurada por variable de entorno antes de publicar el backend en Railway.
+1. En Railway, creá un servicio vacío. En **Settings → Source**, vinculá el repositorio
+   de GitHub y seleccioná la rama que se publicará. Usá la raíz del repositorio como
+   directorio de origen.
+   Railpack detecta `requirements.txt` e incluye los CSV versionados de `data/`
+   con el código. El backend lee los archivos desde esa carpeta en modo de solo lectura.
+2. En **Variables** del servicio, configurá `API_KEY` como variable sellada con
+   una clave de caracteres ASCII imprimibles sin espacios. Configurá
+   `DATA_SCENARIO` como `normal` o `masivo`. Railway inyecta
+   `RAILWAY_ENVIRONMENT_ID` y el backend exige que `API_KEY` se defina en el entorno
+   del servicio para iniciar.
+3. En **Settings → Deploy**, configurá **Healthcheck Path** con `/health`.
+   Railway suministra `PORT` y Railpack lo expande en el comando definido en
+   [railpack.json](railpack.json):
 
-Una vez desplegado, se configurará la tool del agente conversacional de Faro AI para consumir la API.
+   ```bash
+   python -m uvicorn src.main:app --host 0.0.0.0 --port $PORT
+   ```
 
-Se validarán tanto el camino principal como el camino donde falta el dato.
-
-Pendiente: documentar el procedimiento definitivo de despliegue y configuración.
+4. Cuando corresponda publicar, aplicá los cambios pendientes del servicio.
+   Generá un dominio HTTPS en Railway y verificá que `GET /health` devuelva 200.
+   Repetí las consultas de ejemplo con la URL del servicio y la clave de ese entorno.
 
 ## Qué es el POC
 
@@ -129,7 +157,7 @@ Desde la raíz del repositorio, con el entorno virtual activo:
 python -m pytest -q
 ```
 
-Las 78 pruebas automatizadas pasan correctamente. Cubren la carga y validación
+Las pruebas automatizadas cubren la autenticación, la carga y validación
 de los CSV, el aislamiento de escenarios, la identificación por dirección y
 número de suministro, la resolución de ambigüedades, la vigencia de las
 estimaciones, la configuración, la disponibilidad y los errores HTTP.
@@ -137,7 +165,9 @@ estimaciones, la configuración, la disponibilidad y los errores HTTP.
 ## Colección de Postman
 
 1. En Postman, elegí **Import** y seleccioná la [colección Energía del Litoral](postman/Energia-del-Litoral.postman_collection.json).
-2. En **Variables**, dejá `base_url` en `http://localhost:8000` o ajustala a la URL del backend.
+2. En **Variables**, dejá `base_url` en `http://localhost:8000` o ajustala a la URL
+   del backend. Completá `api_key` solo para uso local en Postman, con el mismo
+   valor que `API_KEY` en el servidor. La solicitud **Disponibilidad** es pública.
 3. Ejecutá **Disponibilidad** con cualquiera de los escenarios. En el **Collection Runner**, seleccioná **Escenario normal** con `DATA_SCENARIO=normal` o **Escenario masivo** con `DATA_SCENARIO=masivo`, el valor predeterminado. Ejecutá una carpeta por vez y reiniciá el backend al cambiar de escenario.
 
 Los scripts de cada solicitud comprueban el código HTTP y los campos esperados del contrato.
@@ -163,7 +193,7 @@ El detalle y la justificación de las decisiones se encuentran en `docs/decision
 
 - Integración real con la réplica de solo lectura de SIGEC.
 - Validación de seguridad y residencia de datos en Argentina.
-- API Key antes del despliegue de HO2 y validación de la autorización para el entorno real.
+- Validación de la autorización para el entorno real.
 - Pruebas de rendimiento y concurrencia.
 - Monitoreo, auditoría y gestión de incidentes.
 - Integración con la operación del call center.
