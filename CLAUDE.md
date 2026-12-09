@@ -2,7 +2,7 @@
 
 ## Objetivo del POC y alcance
 
-El POC de Energía del Litoral busca validar la consulta del estado de un corte de energía y su horario estimado de restitución a partir de la dirección de un suministro.
+El POC de Energía del Litoral busca validar la consulta del estado de un corte de energía y su horario estimado de restitución a partir de la dirección completa o del número de suministro.
 
 El backend se implementará en Python con FastAPI y utilizará exclusivamente los CSV de la carpeta data/.
 
@@ -53,7 +53,7 @@ Documentación interactiva de la API:
 
 http://localhost:8000/docs
 
-Los comandos corresponden a la estructura prevista y deberán verificarse durante la implementación.
+`GET /health` informa si se cargó correctamente la fuente de datos.
 
 ## Reglas del cliente y límites
 
@@ -64,16 +64,19 @@ Los comandos corresponden a la estructura prevista y deberán verificarse durant
 - No comunicar estimaciones vencidas como vigentes.
 - Utilizar como referencia temporal el instante 2026-11-15T17:00:00-03:00.
 - No utilizar el reloj actual para evaluar los CSV.
-- No mezclar los escenarios de día normal y corte masivo.
-- No seleccionar arbitrariamente suministros o cortes cuando existan coincidencias ambiguas.
+- Seleccionar el escenario en el servidor con `DATA_SCENARIO`: `normal` o `masivo` (predeterminado si está ausente). Las variables del proceso tienen prioridad sobre `.env`. Un valor inválido impide el arranque. Consultar un solo escenario por vez.
+- Identificar la zona mediante una dirección completa o el número de suministro. Si se envían ambos, verificar que correspondan al mismo suministro.
+- Comparar todas las coincidencias de dirección normalizada sin alias ni prioridad literal. Si coinciden en zona, continuar la consulta. Si abarcan distintas zonas, devolver `direccion_ambigua`. Si la zona tiene varios cortes activos, devolver `corte_ambiguo`.
 - Una dirección desconocida no implica ausencia de corte.
 - Respetar el contrato definido en docs/contrato.md.
-- No devolver nombres, teléfonos ni datos personales innecesarios.
+- Devolver HTTP 503 ante una fuente ausente, ilegible o inválida, incluso si falla la carga inicial. `GET /health` responde HTTP 200 cuando los datos están listos y HTTP 503 cuando la fuente no está disponible. Los errores públicos usan únicamente `error` y `mensaje`.
+- Mantener fuera de la respuesta las listas de candidatos, titulares, teléfonos y otros datos personales.
 - No utilizar datos reales del cliente en el POC.
 - No almacenar credenciales ni secretos en el código.
 - Utilizar variables de entorno para la configuración.
 - No implementar telefonía, call center, frontend, facturación, avisos automáticos ni integración real con SIGEC.
-- No implementar la capa conversacional durante HO1.
+- La capa conversacional y la derivación real quedan fuera de HO1.
+- Ejecutar HO1 localmente sin autenticación. Incorporar una API Key por variable de entorno durante HO2 antes de publicar en Railway.
 - Mantener la implementación simple, sin incorporar infraestructura o dependencias innecesarias.
 
 ## Cuándo una tarea está lista
